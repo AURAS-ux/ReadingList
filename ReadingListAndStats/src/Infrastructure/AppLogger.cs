@@ -1,6 +1,6 @@
 ﻿using Serilog;
 
-namespace ReadingList.src.App
+namespace ReadingList.src.Infrastructure
 {
     public static class AppLogger
     {

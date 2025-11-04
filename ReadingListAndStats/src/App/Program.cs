@@ -1,5 +1,7 @@
 ﻿using ReadingList.src.App;
 using ReadingList.src.Domain.Interfaces;
+using ReadingList.src.Infrastructure;
+using ReadingList.src.Infrastructure.Services;
 
 try
 {
@@ -8,7 +10,7 @@ try
     AppLogger.Logger.Information("Starting ReadingList App...");
 
     IConsoleGui app = new ConsoleGui();
-    app.RunAsync();
+    await app.RunAsync();
 
     AppLogger.Logger.Information("Application shutting down.");
 }

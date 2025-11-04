@@ -1,6 +1,7 @@
 ﻿using ReadingList.src.Domain;
 using ReadingList.src.Domain.Interfaces;
 using ReadingList.src.Infrastructure;
+using ReadingList.src.Infrastructure.Services;
 using Serilog;
 using System.Threading.Tasks;
 
@@ -9,8 +10,8 @@ namespace ReadingList.src.App
     public class ConsoleGui : IConsoleGui
     {
         private ILogger logger = AppLogger.Logger;
-        private IImportService _importer = new CsvImporter();
-        private IRepository<Book, Guid> _bookRepository = new InMemoryRepository<Book, Guid>();
+        private IImportService _importer = new CsvImporterService();
+        private IRepository<int, Book> _bookRepository = new InMemoryRepository<int, Book>();
         public ConsoleGui()
         {
             Console.WriteLine("=== ReadingList App started ===");
@@ -72,7 +73,7 @@ namespace ReadingList.src.App
                     continue;
                 }
                 var args = line.Split(' ');
-                if(args.Length == 0)
+                if (args.Length == 0)
                 {
                     logger.Warning("No command entered in Import Menu");
                     break;
@@ -101,49 +102,43 @@ namespace ReadingList.src.App
         {
             logger.Information("Import command received");
             var filesToImport = args.Skip(1).ToList();
-            if (filesToImport.Count == 1)
+
+            Result<List<Book>> importResult = await _importer.Import(filesToImport.ToArray());
+
+            if (importResult.IsSuccess && importResult.Value != null)
             {
-                Result<Book> importResult = _importer.ImportSingleBook(filesToImport[0]);
-                if(importResult.IsSuccess && importResult.Value != null)
+                if(importResult.Value.Count == 1)
                 {
-                    var addResult = await _bookRepository.AddAsync(importResult.Value);
-                    if(addResult.IsSuccess)
+                    var addedBook = _bookRepository.Add(importResult.Value[0].Id, importResult.Value[0]);
+                    if (addedBook.IsSuccess)
                     {
-                        logger.Information($"Book '{importResult.Value.Title}' imported successfully");
+                        logger.Information($"Successfully imported book: {addedBook.Value!.Title} by {addedBook.Value!.Author}");
                     }
                     else
                     {
-                        logger.Error($"Failed to add book to repository: {addResult.Error}");
+                        logger.Error($"Failed to add imported book to repository: {addedBook.Error}");
                     }
                 }
                 else
                 {
-                    logger.Error($"Failed to import book: {importResult.Error}");
+                    var keys = importResult.Value.Select(b => b.Id).ToArray();
+                    var entities = importResult.Value.ToArray();
+                    var addedBooksResult = await _bookRepository.AddMultipleAsync(keys, entities);
+                    if (addedBooksResult.IsSuccess && addedBooksResult.Value != null)
+                    {
+                        logger.Information($"Successfully imported {addedBooksResult.Value.Count} books.");
+                    }
+                    else
+                    {
+                        logger.Error($"Failed to add imported books to repository: {addedBooksResult.Error}");
+                    }
                 }
             }
             else
             {
-                Result<List<Book>> importResults = await _importer.ImportMultipleBooksAsync(filesToImport.ToArray());
-                if(importResults.IsSuccess && importResults.Value != null)
-                {
-                    foreach(var book in importResults.Value)
-                    {
-                        var addResult = await _bookRepository.AddAsync(book);
-                        if(addResult.IsSuccess)
-                        {
-                            logger.Information($"Book '{book.Title}' imported successfully");
-                        }
-                        else
-                        {
-                            logger.Error($"Failed to add book '{book.Title}' to repository: {addResult.Error}");
-                        }
-                    }
-                }
-                else
-                {
-                    logger.Error($"Failed to import books: {importResults.Error}");
-                }
+                logger.Error($"Failed to import book: {importResult.Error}");
             }
+
         }
 
         public void ShowListAndQueryMenu()
