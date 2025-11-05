@@ -1,5 +1,6 @@
 ﻿using ReadingList.src.Domain;
 using ReadingList.src.Domain.Interfaces;
+using System;
 using System.Threading.Tasks;
 
 namespace ReadingList.src.Infrastructure.Services
@@ -17,7 +18,7 @@ namespace ReadingList.src.Infrastructure.Services
             List<string> paths = new List<string>();
             foreach (var file in fileName)
             {
-                string filePath = Path.Combine(pathToDataFolder, file);
+                string filePath = Path.Combine(pathToDataFolder, file.EndsWith(".csv") ? file : file + ".csv");
                 if (!File.Exists(filePath))
                 {
                     return Result<List<Book>>.Fail($"File '{file}' not found in data folder.");
@@ -51,7 +52,7 @@ namespace ReadingList.src.Infrastructure.Services
 
         private async Task<Result<List<Book>>> ImportSingleFileAsync(string fileName)
         {
-            string filePath = Path.Combine(pathToDataFolder, fileName);
+            string filePath = Path.Combine(pathToDataFolder, fileName.EndsWith(".csv") ? fileName : fileName+"csv");
             if (!File.Exists(filePath))
             {
                 return Result<List<Book>>.Fail($"File '{fileName}' not found in data folder.");

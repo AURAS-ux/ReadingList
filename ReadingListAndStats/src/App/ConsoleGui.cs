@@ -39,7 +39,7 @@ namespace ReadingList.src.App
                         await ShowImportMenuAsync();
                         break;
                     case "2":
-                        ShowListAndQueryMenu();
+                        await ShowListAndQueryMenuAsync();
                         break;
                     case "3":
                         ShowUpdateMenu();
@@ -65,7 +65,8 @@ namespace ReadingList.src.App
             Console.WriteLine(">import <file> | import <file1> <file2> ...");
             Console.WriteLine(">exit");
             Console.WriteLine("=========================");
-            while (true)
+            bool exitRecorded = false;
+            while (!exitRecorded)
             {
                 var line = Console.ReadLine();
                 if (line == null)
@@ -83,11 +84,12 @@ namespace ReadingList.src.App
                 switch (command)
                 {
                     case "import":
-                        await HandleImport(args);
+                        await AppUtils.HandleImport(args, _importer, _bookRepository);
                         break;
                     case "exit":
                         logger.Information("Exiting Import Menu");
-                        return;
+                        exitRecorded = true;
+                        break;
                     default:
                         logger.Warning($"Unknown command '{command}' in Import Menu");
                         break;
@@ -98,52 +100,117 @@ namespace ReadingList.src.App
             Console.WriteLine();
         }
 
-        private async Task HandleImport(string[] args)
+        public async Task ShowListAndQueryMenuAsync()
         {
-            logger.Information("Import command received");
-            var filesToImport = args.Skip(1).ToList();
-
-            Result<List<Book>> importResult = await _importer.Import(filesToImport.ToArray());
-
-            if (importResult.IsSuccess && importResult.Value != null)
+            Console.WriteLine();
+            Console.WriteLine("=== Entered Profile Menu ===");
+            Console.WriteLine("=== Available options ===");
+            Console.WriteLine(">list-books(lb)");
+            Console.WriteLine(">list-books-finished(lbf)");
+            Console.WriteLine(">list-books-unfinished(lbu)");
+            Console.WriteLine(">list-top-n-books(lt)");
+            Console.WriteLine(">list-books-by-author(lba)");
+            Console.WriteLine(">view-stats(vs)");
+            Console.WriteLine(">exit(e)");
+            Console.WriteLine("=========================");
+            bool exitRecorded = false;
+            do
             {
-                if(importResult.Value.Count == 1)
+                var command = Console.ReadLine();
+                if (command == null)
                 {
-                    var addedBook = _bookRepository.Add(importResult.Value[0].Id, importResult.Value[0]);
-                    if (addedBook.IsSuccess)
-                    {
-                        logger.Information($"Successfully imported book: {addedBook.Value!.Title} by {addedBook.Value!.Author}");
-                    }
-                    else
-                    {
-                        logger.Error($"Failed to add imported book to repository: {addedBook.Error}");
-                    }
+                    logger.Warning("No command entered in List & Query Menu");
+                    continue;
                 }
-                else
+                switch (command.ToLower())
                 {
-                    var keys = importResult.Value.Select(b => b.Id).ToArray();
-                    var entities = importResult.Value.ToArray();
-                    var addedBooksResult = await _bookRepository.AddMultipleAsync(keys, entities);
-                    if (addedBooksResult.IsSuccess && addedBooksResult.Value != null)
-                    {
-                        logger.Information($"Successfully imported {addedBooksResult.Value.Count} books.");
-                    }
-                    else
-                    {
-                        logger.Error($"Failed to add imported books to repository: {addedBooksResult.Error}");
-                    }
+                    case "list-books":
+                    case "lb":
+                        Result<List<Book>> allBooks = await _bookRepository.GetAllAsync();
+                        Console.WriteLine("=== All Books ===");
+                        foreach (var book in allBooks.Value!)
+                        {
+                            Console.WriteLine(book.ToString());
+                        }
+                        Console.WriteLine("=================");
+                        break;
+                    case "list-books-finished":
+                    case "lbf":
+                        Result<List<Book>> finishedBooks = _bookRepository.GetAllWhen(book => book.Finished);
+                        Console.WriteLine("=== Finished Books ===");
+                        foreach (var book in finishedBooks.Value!)
+                        {
+                            Console.WriteLine(book.ToString());
+                        }
+                        Console.WriteLine("=================");
+                        break;
+                    case "list-books-unfinished":
+                    case "lbu":
+                        Result<List<Book>> unfinishedBooks = _bookRepository.GetAllWhen(book => !book.Finished);
+                        Console.WriteLine("=== Unfinished Books ===");
+                        foreach (var book in unfinishedBooks.Value!)
+                        {
+                            Console.WriteLine(book.ToString());
+                        }
+                        Console.WriteLine("=================");
+                        break;
+                    case "list-top-n-books":
+                    case "lt":
+                        Console.Write("Enter N: ");
+                        var nInput = Console.ReadLine();
+                        if (int.TryParse(nInput, out int n))
+                        {
+                            Result<List<Book>> topNBooks = _bookRepository.GetAllWhen(book => book.Rating >= 4.5f);
+                            var topN = topNBooks.Value!.OrderByDescending(b => b.Rating).Take(n).ToList();
+                            Console.WriteLine($"=== Top {n} Books ===");
+                            foreach (var book in topN)
+                            {
+                                Console.WriteLine(book.ToString());
+                            }
+                            Console.WriteLine("=================");
+                        }
+                        else
+                        {
+                            logger.Warning("Invalid number entered for Top N Books");
+                        }
+                        break;
+                    case "list-books-by-author":
+                    case "lba":
+                        Console.Write("Enter Author Name: ");
+                        var authorName = Console.ReadLine();
+                        if (!string.IsNullOrEmpty(authorName))
+                        {
+                            Result<List<Book>> booksByAuthor = _bookRepository.GetAllWhen(book => book.Author.Equals(authorName, StringComparison.OrdinalIgnoreCase));
+                            Console.WriteLine($"=== Books by {authorName} ===");
+                            foreach (var book in booksByAuthor.Value!)
+                            {
+                                Console.WriteLine(book.ToString());
+                            }
+                            Console.WriteLine("=================");
+                        }
+                        else
+                        {
+                            logger.Warning("No author name entered for Books by Author");
+                        }
+                        break;
+                    case "view-stats":
+                    case "vs":
+                        Console.WriteLine(AppUtils.ComputeUserStats(ref _bookRepository));
+                        break;
+                    case "exit":
+                    case "e":
+                        logger.Information("Exiting List & Query Menu");
+                        exitRecorded = true;
+                        break;
+                    default:
+                        logger.Warning($"Unknown command '{command}' in List & Query Menu");
+                        break;
                 }
-            }
-            else
-            {
-                logger.Error($"Failed to import book: {importResult.Error}");
-            }
+            } while (!exitRecorded);
 
-        }
 
-        public void ShowListAndQueryMenu()
-        {
-            throw new NotImplementedException();
+            Console.WriteLine("=== Profile viewed successfuly ===");
+            Console.WriteLine();
         }
 
         public void ShowUpdateMenu()

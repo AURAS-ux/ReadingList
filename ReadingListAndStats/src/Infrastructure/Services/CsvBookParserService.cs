@@ -16,6 +16,12 @@ namespace ReadingList.src.Infrastructure.Services
                 return string.Empty;
             }
             return field.Trim().Replace("\"", "").Replace("\'", "");
+        } //TODO move as extention method
+
+        private static bool ParseFinishedField(string field)
+        {
+            var sanitized = field.Trim().ToLower();
+            return sanitized == "yes" || sanitized == "true" || sanitized == "1" || sanitized == "y";
         }
         public static List<Book> ParseCsvLines(string[] lines,bool hasHeader,out string? error)
         {
@@ -42,7 +48,7 @@ namespace ReadingList.src.Infrastructure.Services
                         Year = int.Parse(fields[3].Trim()),
                         Pages = int.Parse(fields[4].Trim()),
                         Genre = fields[5].Trim(),
-                        Finished = fields[6].Trim(),
+                        Finished = ParseFinishedField(fields[6]),
                         Rating = float.Parse(fields[7].Trim())
                     };
                     books.Add(book);

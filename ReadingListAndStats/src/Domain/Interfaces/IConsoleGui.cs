@@ -9,7 +9,7 @@ namespace ReadingList.src.Domain.Interfaces
     public interface IConsoleGui
     {
         public Task ShowImportMenuAsync();
-        public void ShowListAndQueryMenu();
+        public Task ShowListAndQueryMenuAsync();
         public void ShowUpdateMenu();
         public void ShowExportMenu();
         public void ShowHelpAndExitMenu();
