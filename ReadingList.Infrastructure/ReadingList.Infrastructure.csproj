@@ -6,4 +6,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Exporters\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ReadingList.Application\ReadingList.Application.csproj" />
+    <ProjectReference Include="..\ReadingList.Domain\ReadingList.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

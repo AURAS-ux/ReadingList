@@ -4,9 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ReadingList.CLI.Menu
+namespace ReadingList.src.Domain.Enums
 {
-    internal class ViewDataMenu
+    public enum ExportType
     {
+        CSV,JSON
     }
 }
