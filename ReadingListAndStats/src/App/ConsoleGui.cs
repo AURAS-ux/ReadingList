@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace ReadingList.src.App
 {
-    public class ConsoleGui : IConsoleGui
+    public class ConsoleGui : ITextGui
     {
         private ILogger logger = AppLogger.Logger;
         private IImportService _importer = new CsvImporterService();
@@ -215,12 +215,104 @@ namespace ReadingList.src.App
 
         public void ShowUpdateMenu()
         {
-            throw new NotImplementedException();
+            Console.WriteLine();
+            Console.WriteLine("=== Update menu started");
+            Console.WriteLine();
+            Console.WriteLine(">mark finished <id>");
+            Console.WriteLine(">rate <id> <stars/5>");
+            Console.WriteLine(">exit");
+            bool exitRecorded = false;
+            IUpdateRepositoryService<int, Book> updateService = new UpdateRepositoryService<int, Book>();
+            do
+            {
+                string command = Console.ReadLine() ?? string.Empty;
+                if (string.IsNullOrEmpty(command))
+                {
+                    logger.Warning("No command entered in Update Menu");
+                    continue;
+                }
+                var args = command.Split(' ');
+                switch (args[0])
+                {
+                    case "mark":
+                        var updateResult = updateService.UpdateFinished(int.Parse(args[2]), ref _bookRepository);
+                        if (updateResult.IsSuccess)
+                        {
+                            logger.Information($"Book Id:{args[2]} marked as finished.");
+                        }
+                        else
+                        {
+                            logger.Error($"Failed to mark Book Id:{args[2]} as finished. {updateResult.Error}");
+                        }
+                        break;
+                    case "rate":
+                        var rateResult = updateService.RateAsync(int.Parse(args[1]), int.Parse(args[2]), ref _bookRepository);
+                        if (rateResult.IsSuccess)
+                        {
+                            logger.Information($"Book Id:{args[1]} rated with {args[2]} stars.");
+                        }
+                        else
+                        {
+                            logger.Error($"Failed to rate Book Id:{args[1]}. {rateResult.Error}");
+                        }
+                        break;
+                    case "exit":
+                        logger.Information("Exiting Update Menu");
+                        exitRecorded = true;
+                        break;
+                    default:
+                        logger.Warning($"Unknown command '{command}' in Update Menu");
+                        break;
+                }
+            } while (!exitRecorded);
+
+            Console.WriteLine("=== Update finished ===");
         }
 
         public void ShowExportMenu()
         {
-            throw new NotImplementedException();
+            Console.WriteLine();
+            Console.WriteLine("=== Export Menu ===");
+            Console.WriteLine();
+            Console.WriteLine(">export json <path>");
+            Console.WriteLine(">export csv <path>");
+            Console.WriteLine(">exit");
+            Console.WriteLine();
+            bool exitRecorded = false;
+            do
+            {
+                var line = Console.ReadLine();
+                if(string.IsNullOrEmpty(line))
+                {
+                    logger.Warning("No command entered in Export Menu");
+                    continue;
+                }
+                var args = line.Split(' ');
+                if(args.Length == 0)
+                {
+                    logger.Warning("No command entered in Export Menu");
+                    continue;
+                }
+                if (args[0] == "exit")
+                {
+                    logger.Information("Exiting Export Menu");
+                    exitRecorded = true;
+                    continue;
+                }
+                switch (args[1])
+                {
+                    case "json":
+                        IExportStrategy exportStrategy = new JsonExportStrategyService();
+                        exportStrategy.ExportDataToPath(args[2]);
+                        break;
+                    case "csv":
+                        
+                        break;
+                    default:
+                        logger.Warning($"Unknown export type '{line}' in Export Menu");
+                        break;
+                }
+            } while (!exitRecorded);
         }
 
         public void ShowHelpAndExitMenu()

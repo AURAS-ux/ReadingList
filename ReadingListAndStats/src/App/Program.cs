@@ -2,14 +2,14 @@
 using ReadingList.src.Domain.Interfaces;
 using ReadingList.src.Infrastructure;
 using ReadingList.src.Infrastructure.Services;
-
+Console.OutputEncoding = System.Text.Encoding.UTF8;
 try
 {
     AppLogger.Initialize();
 
     AppLogger.Logger.Information("Starting ReadingList App...");
 
-    IConsoleGui app = new ConsoleGui();
+    ITextGui app = new ConsoleGui();
     await app.RunAsync();
 
     AppLogger.Logger.Information("Application shutting down.");

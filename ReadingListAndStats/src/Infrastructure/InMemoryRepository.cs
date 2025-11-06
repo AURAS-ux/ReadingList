@@ -84,9 +84,14 @@ namespace ReadingList.src.Infrastructure
             return Result<List<T>>.Ok(filteredItems);
         }
 
-        public Task<Result<T>> GetByIdAsync(Tkey id)
+        public Result<T> GetById(Tkey id)
         {
-            throw new NotImplementedException();
+            var exists = _readingList.TryGetValue(id, out T? entity);
+            if (!exists || entity == null)
+            {
+                return Result<T>.Fail("Entity not found.");
+            }
+            return Result<T>.Ok(entity);
         }
 
         public Task<Result<T>> RateAsync(Tkey id)

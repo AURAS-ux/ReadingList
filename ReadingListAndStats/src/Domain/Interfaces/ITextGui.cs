@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace ReadingList.src.Domain.Interfaces
 {
-    public interface IConsoleGui
+    public interface ITextGui
     {
         public Task ShowImportMenuAsync();
         public Task ShowListAndQueryMenuAsync();
