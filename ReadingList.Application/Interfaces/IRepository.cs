@@ -7,8 +7,8 @@
         public Result<List<T>> GetAllWhen(Func<T, bool> queryPredicate);
         public Result<T> Add(Tkey key,T entity);
         public Task<Result<List<T>>> AddMultipleAsync(Tkey[] keys, T[] entities);
-        public Task<Result<T>> UpdateFinishedAsync(Tkey id);
-        public Task<Result<T>> RateAsync(Tkey id);
+        public Result<Book> UpdateFinished(Tkey id);
+        public Result<Book> Rate(Tkey id, int score);
         public Task<Result<T>> DeleteAsync(Tkey id);
     }
 }

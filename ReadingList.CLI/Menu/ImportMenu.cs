@@ -53,6 +53,7 @@ namespace ReadingList.CLI.Menu
                         break;
                     case "exit":
                         running = false;
+                        Console.Clear();
                         break;
                     default:
                         Console.WriteLine("Invalid command. Please try again.");

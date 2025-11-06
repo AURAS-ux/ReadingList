@@ -19,13 +19,10 @@ var host = Host.CreateDefaultBuilder(args)
         services.AddSingleton<IImporter, ImportCsv>();
         services.AddSingleton<IImportService, ImportService>();
         services.AddSingleton<IQueryService, ListAndQueryService>();
+        services.AddSingleton<IUpdateable, UpdateService>();
         services.AddSingleton<MainMenu>();
         services.AddSingleton<ImportMenu>();
-        // register the other menus as they start taking dependencies
     })
     .Build();
-
-// optional: preload repository data once the circular dependency is resolved
-// await host.Services.GetRequiredService<IRepository<int, Book>>().LoadBookDataOnStart();
 
 await host.Services.GetRequiredService<MainMenu>().RunAsync();

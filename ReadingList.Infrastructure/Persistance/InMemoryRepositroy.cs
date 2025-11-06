@@ -94,14 +94,38 @@ namespace ReadingList.Infrastructure.Persistance
             return Result<T>.Ok(entity);
         }
 
-        public Task<Result<T>> RateAsync(Tkey id)
+        public Result<Book> Rate(Tkey id, int score)
         {
-            throw new NotImplementedException();
+            T? entity = GetById(id).Value;
+            if (entity == null)
+            {
+                return Result<Book>.Fail("Entity not found.");
+            }
+            if(entity is not Book book)
+            {
+                return Result<Book>.Fail("Entity is not of type Book.");
+            }
+            book.Rating = score;
+            return Result<Book>.Ok(book);
         }
 
-        public Task<Result<T>> UpdateFinishedAsync(Tkey id)
+        public Result<Book> UpdateFinished(Tkey id)
         {
-            throw new NotImplementedException();
+            T? entity = GetById(id).Value;
+            if (entity == null)
+            {
+                return Result<Book>.Fail("Entity not found.");
+            }
+            if(entity is not Book book)
+            {
+                return Result<Book>.Fail("Entity is not of type Book.");
+            }
+            if(book.Finished)
+            {
+                return Result<Book>.Fail("Book is already marked as finished.");
+            }
+            book.Finished = true;
+            return Result<Book>.Ok(book);
         }
     }
 }

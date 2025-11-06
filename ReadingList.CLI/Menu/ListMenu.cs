@@ -119,7 +119,7 @@ namespace ReadingList.CLI.Menu
                         break;
                     case "exit":
                     case "e":
-                        Console.WriteLine("Exiting List Menu...");
+                        Console.Clear();
                         running = false;
                         break;
                     default:
