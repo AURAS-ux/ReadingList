@@ -2,15 +2,17 @@
 
 namespace ReadingList.CLI.Menu
 {
-    public class MainMenu(IImportService importService)
+    public class MainMenu(IImportService importService,IQueryService queryService)
     {
         public void DisplayMenu()
         {
+            Console.WriteLine("=== ReadingList App Started ===");
             Console.WriteLine("1. Import books");
             Console.WriteLine("2. List & Query books");
             Console.WriteLine("3. Update book");
             Console.WriteLine("4. Export");
             Console.WriteLine("5. Help & Exit");
+            Console.WriteLine();
         }
 
         public async Task RunAsync()
@@ -33,8 +35,8 @@ namespace ReadingList.CLI.Menu
                         await importMenu.RunAsync();
                         break;
                     case "2":
-                        var listMenu = new ListMenu();
-                        //listMenu.Run();
+                        var listMenu = new ListMenu(queryService);
+                        await listMenu.RunAsync();
                         break;
                     case "3":
                         var updateMenu = new UpdateMenu();
