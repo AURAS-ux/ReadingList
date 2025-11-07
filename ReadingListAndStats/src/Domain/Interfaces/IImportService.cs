@@ -2,7 +2,6 @@
 {
     public interface IImportService
     {
-        public Result<Book> ImportSingleBook(string importPath);
-        public Task<Result<List<Book>>> ImportMultipleBooksAsync(string[] importPaths);
+        public Task<Result<List<Book>>> Import(string[] files);
     }
 }

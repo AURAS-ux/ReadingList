@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 
 namespace ReadingList.src.Domain.Interfaces
 {
-    public interface IConsoleGui
+    public interface ITextGui
     {
         public Task ShowImportMenuAsync();
-        public void ShowListAndQueryMenu();
+        public Task ShowListAndQueryMenuAsync();
         public void ShowUpdateMenu();
         public void ShowExportMenu();
         public void ShowHelpAndExitMenu();
