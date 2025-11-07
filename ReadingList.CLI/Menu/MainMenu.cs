@@ -2,7 +2,7 @@
 
 namespace ReadingList.CLI.Menu
 {
-    public class MainMenu(IImportService importService,IQueryService queryService,IUpdateable updateService)
+    public class MainMenu(IImportService importService,IQueryService queryService,IUpdateable updateService, IExportService exportService)
     {
         public async Task RunAsync()
         {
@@ -38,8 +38,8 @@ namespace ReadingList.CLI.Menu
                         updateMenu.Run();
                         break;
                     case "4":
-                        var exportMenu = new ExportMenu();
-                        //exportMenu.Run();
+                        var exportMenu = new ExportMenu(exportService);
+                        await exportMenu.RunAsync();
                         break;
                     case "5":
                         Console.WriteLine("Help: Select an option by entering the corresponding number.");

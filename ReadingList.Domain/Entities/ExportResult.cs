@@ -9,8 +9,7 @@ namespace ReadingList.src.Domain
 {
     public struct ExportResult
     {
-        public string ExportPath { get; set; }
-        public ExportedType ExportedType { get; set; }
+        public bool IsSuccessful { get; set; }
         public string? Error { get; set; }
     }
 }
